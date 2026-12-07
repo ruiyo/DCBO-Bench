@@ -1,0 +1,28 @@
+schema_version: dcbo.instance.v0
+instance_id: num-demo-001
+track: NUM
+source:
+  name: project-generated
+  version: 0.1.0
+agent_count: 5
+consensus_mode: global_variable
+decision_domain: continuous
+decision:
+  dimension: 10
+  bounds: [-5.0, 5.0]
+variable_ownership:
+  mode: replicated_common_vector
+local_objectives:
+  access: local_oracle_only
+communication_graph:
+  type: ring
+  access: neighbor_only
+evaluation_budget:
+  unit: function_evaluations
+  scope: per_agent
+  maximum: 10000
+environment:
+  mode: static
+scoring:
+  global_objective: evaluator_only
+  consensus_residual: evaluator_only
