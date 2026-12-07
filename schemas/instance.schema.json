@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ruiyo/DCBO-Bench/blob/main/schemas/instance.schema.json",
+  "title": "DCBO-Bench instance metadata",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "instance_id",
+    "track",
+    "source",
+    "agent_count",
+    "consensus_mode",
+    "decision_domain",
+    "communication_graph",
+    "evaluation_budget",
+    "environment"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "dcbo.instance.v0"
+    },
+    "instance_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "track": {
+      "enum": [
+        "NUM",
+        "APP",
+        "MAC"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "agent_count": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "consensus_mode": {
+      "enum": [
+        "global_variable",
+        "partial_shared"
+      ]
+    },
+    "decision_domain": {
+      "enum": [
+        "continuous",
+        "discrete",
+        "mixed"
+      ]
+    },
+    "decision": {
+      "type": "object",
+      "properties": {
+        "dimension": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bounds": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "variable_ownership": {
+      "type": "object"
+    },
+    "local_objectives": {
+      "type": "object"
+    },
+    "communication_graph": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "evaluation_budget": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "static",
+            "dynamic"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "scoring": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "consensus_mode": {
+            "const": "global_variable"
+          }
+        },
+        "required": [
+          "consensus_mode"
+        ]
+      },
+      "then": {
+        "required": [
+          "decision"
+        ],
+        "properties": {
+          "decision": {
+            "required": [
+              "dimension"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}
