@@ -8,7 +8,13 @@ version = "0.1.0"
 description = "A unified benchmark platform for distributed consensus black-box optimization"
 readme = "README.md"
 requires-python = ">=3.9"
-dependencies = []
+dependencies = ["numpy>=1.23"]
+
+[project.optional-dependencies]
+bbob = ["coco-experiment>=2.8,<3"]
+legacy = ["tqdm", "torch"]
+[project.scripts]
+dcbo = "dcbo_bench.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,2 +1,5 @@
 pytest>=8.0
 PyYAML>=6.0
+numpy>=1.23
+jsonschema>=4.18
+coco-experiment>=2.8,<3
