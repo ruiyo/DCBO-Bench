@@ -28,7 +28,7 @@ def bbob(function=1, dimension=5, agents=5, first=1):
                    dimension, (-5., 5.), ring(agents), evaluate)
 
 
-def dcbo128(seed=2026, expand=5):
+def dcbo128(seed=2026, expand=5, *, references=False):
     """Use the installed Open-CDO generator. Keep its random state local."""
     from open_cdo.dataset import BENCHMARK_128, make_dataset, profile_with_expand
 
@@ -59,7 +59,12 @@ def dcbo128(seed=2026, expand=5):
                               lambda i, x, p=p: p.local_eval(x, i, normalized=True),
                               lambda x, p=p: p.global_eval(x, normalized=True),
                               active_view=active_view)
-            rows.append((p.benchmark_type, p.family_id, int(p.MaxFEs), problem))
+            row = (p.benchmark_type, p.family_id, int(p.MaxFEs), problem)
+            if references:
+                from functools import partial
+                from .reference import evaluate
+                row += (partial(evaluate, p, problem),)
+            rows.append(row)
         expected = dict(zip(("homogeneous", "heterogeneous", "dimension_hybrid"), sizes))
         if Counter(t for t, _ in counts) != expected or set(counts.values()) != {expand}:
             raise ValueError("unexpected DCBO-128 profile")
