@@ -50,9 +50,15 @@ def dcbo128(seed=2026, expand=5):
                 raise ValueError("overlap between training and test families")
             counts[family] += 1
             key = f"dcbo128-{seed}-x{expand}-{split}-{index:05d}"
+            def active_view(ids, p=p):
+                active = np.asarray(ids, dtype=int)
+                return (lambda i, x: p.local_eval(x, i, normalized=True, active_nodes=active),
+                        lambda x: p.global_eval(x, normalized=True, active_nodes=active))
+
             problem = Problem(key, int(p.dim), (float(p.lb), float(p.ub)), p.mix_matrix,
                               lambda i, x, p=p: p.local_eval(x, i, normalized=True),
-                              lambda x, p=p: p.global_eval(x, normalized=True))
+                              lambda x, p=p: p.global_eval(x, normalized=True),
+                              active_view=active_view)
             rows.append((p.benchmark_type, p.family_id, int(p.MaxFEs), problem))
         expected = dict(zip(("homogeneous", "heterogeneous", "dimension_hybrid"), sizes))
         if Counter(t for t, _ in counts) != expected or set(counts.values()) != {expand}:

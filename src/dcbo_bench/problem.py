@@ -31,6 +31,7 @@ class Problem:
     oracle: Callable
     objective: Optional[Callable] = None
     track: str = "NUM"
+    active_view: Optional[Callable] = None
 
     def __post_init__(self):
         w = np.array(self.weights, dtype=float, copy=True)

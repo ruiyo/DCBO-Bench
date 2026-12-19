@@ -1,0 +1,13 @@
+{
+  "rounds": 320,
+  "budget": 1000,
+  "window": 5,
+  "event_seed": 2026,
+  "events": [
+    {"kind": "exit", "start": 40, "duration": 70, "target": 1},
+    {"kind": "join", "start": 65, "duration": 256, "target": 4},
+    {"kind": "drift", "start": 80, "duration": 95, "magnitude": 0.20},
+    {"kind": "topology", "start": 130, "duration": 100},
+    {"kind": "loss", "start": 160, "duration": 90, "magnitude": 0.65}
+  ]
+}
