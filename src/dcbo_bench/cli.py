@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
+from .applications import dplib, mrclam
 from .f28 import F28, prepare
 from .numerical import bbob
 from .problem import shifted_sphere
@@ -10,6 +11,10 @@ from .runtime import run
 
 
 def select(args):
+    if args.case in ("mrclam", "mrclam-range"):
+        return mrclam(args.root, bearing=args.case == "mrclam")
+    if args.case == "dplib":
+        return dplib(args.root)
     if args.case == "sphere":
         return shifted_sphere(seed=args.dataset_seed)
     if args.case.startswith("bbob-"):
