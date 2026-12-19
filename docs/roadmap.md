@@ -24,7 +24,8 @@ Status reflects implemented scope. A checked item can depend on external data or
 ## 3. Applications and interaction
 
 - [x] Pose-assisted MRCLAM adapter and synthetic fixture checks.
-- [ ] Validate official MRCLAM sequences and document coverage.
+- [x] Validate a measured MRCLAM Dataset 1 mirror, audit barcodes and document coverage.
+- [ ] Check the publisher archive and remaining sequences.
 - [x] DPLib two-region economic dispatch. Full OPF remains separate work.
 - [x] Synthetic UAV rendezvous, VMAS navigation, native graph-coloring DCOP.
 - [ ] Add FRODO file import and multi-robot planning tasks.

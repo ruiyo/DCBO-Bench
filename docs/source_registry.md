@@ -7,7 +7,7 @@ This registry distinguishes candidate sources from integrated adapters. Listing 
 | NUM | CDO-F28 | Existing distributed consensus numerical benchmark | Pinned public adapter, regression-tested |
 | NUM | DCBO-128 | Homogeneous, heterogeneous, and dimension-hybrid task families | Bridge to external Open-CDO V10.5.3.1, checked 640 instances |
 | NUM | COCO/BBOB | Standard base functions and external validation | Distributed wrapper tested with COCO 2.8.4 |
-| APP | UTIAS MRCLAM | Multi-robot localization / cooperative mapping | Pose-assisted mapping, synthetic fixtures verified, real sequences pending |
+| APP | UTIAS MRCLAM | Multi-robot localization / cooperative mapping | Pose-assisted mapping, verified on synthetic fixtures and a Dataset 1 mirror |
 | APP | DPLib / PGLib-OPF | Regional power-system optimization | PJM case5 two-region economic dispatch only |
 | APP | Multi-UAV scenarios | Dynamic mission allocation and trajectory optimization | Synthetic wind-dependent rendezvous |
 | MAC | FRODO / DCOP | Distributed constraint optimization | Native graph coloring DCOP. FRODO reader pending |

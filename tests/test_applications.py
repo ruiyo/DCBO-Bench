@@ -51,3 +51,24 @@ def test_reject_download(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="pinned"):
         prepare_dplib(path)
     assert path.read_text() == "local file"
+
+
+def test_map_audit(tmp_path):
+    from dcbo_bench.mrclam_audit import audit
+    codes = [[j, 100+j] for j in range(6, 21)]
+    np.savetxt(tmp_path/"Barcodes.dat", codes)
+    truth = [[j, j-5, 0] for j in range(6, 21)]
+    np.savetxt(tmp_path/"Landmark_Groundtruth.dat", truth[::-1])
+    for i in range(1, 6):
+        np.savetxt(tmp_path/f"Robot{i}_Groundtruth.dat", [[0, 0, 0, 0], [.1, 0, 0, 0]])
+        np.savetxt(tmp_path/f"Robot{i}_Measurement.dat",
+                   [[.05, j+100, j-5, 0] for j in range(6, 21)])
+    p = mrclam(tmp_path)
+    row = dict(problem=p.key, solutions=np.tile(np.array(truth)[:, 1:].ravel(), (5, 1)))
+    report = audit(tmp_path, row)
+    assert report["check_subjects"] == [] and report["rmse_m"] == 0
+    codes[5][1], codes[11][1] = codes[11][1], codes[5][1]
+    np.savetxt(tmp_path/"Barcodes.dat", codes)
+    assert audit(tmp_path)["check_subjects"] == [11, 17]
+    with pytest.raises(ValueError, match="differ"):
+        audit(tmp_path, row)

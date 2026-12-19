@@ -2,7 +2,7 @@
 
 ## UTIAS MRCLAM
 
-采用 [MRCLAM](https://www.sr.utias.utoronto.ca/datasets/mrclam/index.html) 格式。请按原站许可自行获取数据。支持原始目录或 Stage 1–4 v0.1.0 预处理目录。现阶段已核验该包的合成数据，真实采集序列仍待验收。结果中保留来源标记与观测指纹。
+采用 [MRCLAM](https://www.sr.utias.utoronto.ca/datasets/mrclam/index.html) 格式。请按原站许可自行获取数据。支持原始目录或 Stage 1–4 v0.1.0 预处理目录。已核验该包的合成数据及公开镜像中的实测序列 Dataset 1。结果中保留来源标记与观测指纹。
 
 ```bash
 dcbo run --case mrclam --root work/MRCLAM_Dataset1 --budget 5000 --tol 0.01 --stable-window 5 --stop-on-consensus --output work/map.json
@@ -29,3 +29,19 @@ python -m pytest tests/test_applications.py
 ## 合成多无人机会合
 
 `dcbo run --case uav --budget 1000` 生成 5 个节点的平面任务。三个共享变量为会合点横纵坐标和归一化到达时间，均在 [−1,1]。时间映射为 t=2+1.5x₃。每架无人机从自己的位置匀速直飞，所需空速为地速减本地风速。代价为 t(0.2+空速平方) 加 100 倍超速量平方。速度限制是软约束。固定 seed 后调用 `rendezvous(epoch=k)` 会保持起点和速度上限，每个阶段风向旋转 60 度。任务使用无量纲简化模型，未包含避障、飞控或实飞数据。
+
+## MRCLAM 实测序列验收
+
+验证数据来自 [Dataset 1 公开镜像](https://github.com/doclorenzo/SLAM-Project/tree/729e8e35c27e9cfcd86ecefa294fca86aa59e576/data/raw/MRCLAM_Dataset1)。上游数据集由 Keith Y. K. Leung 等发布。此处仅记录验证所用版本和统计量，本仓库没有重发数据。该镜像尚未与原站下载包逐字节比对。
+
+[另一份 Dataset 1 镜像](https://github.com/AntonDmitriev1484/mrclam-motion-sim/tree/faa2d46327723247ca64ea31ac48850c7432a457/data/MRCLAM_Dataset1) 的五条机器人轨迹、五份观测和地标真值与前者的 Git 文件标识一致，但地标 11 和 17 的条码映射相反。通过以下命令检查自己的副本。
+
+```bash
+python -m dcbo_bench.mrclam_audit --root work/MRCLAM_Dataset1
+dcbo run --case mrclam --root work/MRCLAM_Dataset1 --budget 5000 --tol 0.01 --seed 1001 --output work/map-full.json
+python -m dcbo_bench.mrclam_audit --root work/MRCLAM_Dataset1 --result work/map-full.json
+```
+
+该诊断只在组织者一侧读取 Landmark_Groundtruth.dat。按机器人位姿和距离方位观测反投影，逐地标比较到各真值点的中位距离。若最近真值点与声明编号不一致，check_subjects 会列出需复查的编号。它是异常提示，不自动改写条码表。提供结果文件时还会匹配任务指纹并重算共识、适应值和地标 RMSE。可用于离线验收，不得据此在测试中调参。
+
+本次采用的条码表有 11→61、17→18，SHA-256 为 `0138e2ae217112de3be9867deaab4bc62ca076a1a46ccb9a21ce46eb67741b37`。15 个地标均通过检查，保留 27475 条观测。完整命令使用固定预算，和前面启用提前停止的示例用途不同。
