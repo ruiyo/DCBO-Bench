@@ -85,7 +85,7 @@ Metrics must be interpreted within each task family. Raw objective values from u
 |---|---|
 | [NUM](benchmarks/numerical/README.md) | Pinned public CDO-F28 loader, COCO/BBOB adaptation and optional external DCBO-128 generator and static solver bridges |
 | [APP](benchmarks/applications/README.md) | MRCLAM pose-assisted mapping validated on synthetic observations, DPLib two-region economic dispatch and simulated UAV rendezvous |
-| [MAC](benchmarks/multi_agent/README.md) | Native slot-allocation DCOP with discrete agreement and VMAS navigation rollouts |
+| [MAC](benchmarks/multi_agent/README.md) | Discrete slot allocation, partial sensor calibration and VMAS navigation rollouts |
 | [Runtime](docs/evaluation_protocol.md) | Serial and child-process agents, local oracle, neighbor messaging, strict FE accounting and independent scoring |
 | [Dynamic](docs/dynamic.md) | Paired runs, compound events, consensus and objective recovery |
 | [Meta-optimization](docs/meta.md) | Offline configuration selection and held-out evaluation |

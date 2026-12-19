@@ -6,7 +6,7 @@ Status reflects implemented scope. A checked item can depend on external data or
 
 - [x] Three tracks, global and partial consensus metadata, example schema validation in CI.
 - [x] Export public descriptions without serializing the problem or its oracle.
-- [ ] Execute partial ownership with per-edge coordinate maps.
+- [x] Execute partial ownership with per-edge coordinate maps on equal-length local vectors.
 
 ## 1. Numerical suites
 

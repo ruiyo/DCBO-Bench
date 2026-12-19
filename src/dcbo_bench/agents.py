@@ -27,7 +27,13 @@ class LocalSearch:
         progress = 1 - remaining / self.node.budget
         if inbox:
             rate = self.mix if progress < .75 else 1.
-            update = sum(weights[j] * (v - self.x) for j, v in inbox.items())
+            update = np.zeros_like(self.x)
+            for j, message in inbox.items():
+                if isinstance(message, dict):
+                    for k, value in message.items():
+                        update[k] += weights[j] * (value - self.x[k])
+                else:
+                    update += weights[j] * (message - self.x)
             self.x = np.clip(self.x + rate * update, lo, hi)
         size = min(remaining, 8)
         batch = np.tile(self.x, (size, 1))

@@ -9,6 +9,7 @@ from .dynamic import Event, paired
 from .f28 import F28, prepare
 from .numerical import bbob
 from .problem import shifted_sphere
+from .partial import sensor_ring
 from .runtime import run
 from .spec import describe
 
@@ -21,13 +22,15 @@ def select(args):
         return mrclam(args.root, bearing=args.case == "mrclam")
     if args.case == "dplib":
         return dplib(args.root)
+    if args.case == "sensors":
+        return sensor_ring(seed=args.dataset_seed)
     if args.case == "sphere":
         return shifted_sphere(seed=args.dataset_seed)
     if args.case.startswith("bbob-"):
         return bbob(int(args.case.split("-")[1]))
     if args.case.startswith("F") and args.case[1:].isdigit():
         return F28(args.root).problem(args.case)
-    raise ValueError("expected sphere, F1..F28, bbob-1..24, mrclam, mrclam-range, dplib, uav, slots or vmas")
+    raise ValueError("expected sphere, F1..F28, bbob-1..24, mrclam, mrclam-range, dplib, uav, sensors, slots or vmas")
 
 
 def main():

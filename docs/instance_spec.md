@@ -65,4 +65,4 @@ Algorithm processes must not receive private metadata. The runtime must enforce 
 
 `dcbo describe --case slots --budget 1000 --output work/slots.json` emits public static metadata. The same case selectors and data roots are accepted by `dcbo run`. The exporter selects fields explicitly and excludes local functions, weights, raw measurements, ground truth and executable objects. No optimizer receives the metadata object. Use `python -m dcbo_bench.reference` for the lighter DCBO-128 split index.
 
-The JSON Schema and Python loader validate the example in CI. The Python loader also checks ordered finite bounds and rejects blank IDs and implicit type conversions. The executable runtime currently uses global replicas. Partial ownership is reserved in metadata.
+The JSON Schema and Python loader validate the example in CI. The Python loader also checks ordered finite bounds and rejects blank IDs and implicit type conversions. The static runtime supports global replicas and equal-length local vectors with shared coordinates. See the sensor task in the multi-agent guide.

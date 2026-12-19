@@ -39,7 +39,7 @@ The global evaluator must not provide optimization-time global information. Each
 
 ## Local research runner
 
-The current runner supports continuous global consensus. Pass a picklable factory accepting a Node to `dcbo_bench.runtime.run`. An agent implements two methods.
+The runner supports continuous global consensus, discrete slot decoding and partial ownership on static graphs. Pass a picklable factory accepting a Node to `dcbo_bench.runtime.run`. An agent implements two methods.
 
 * `ask(weights, inbox, remaining)` receives positive off-diagonal weights, the last round's received vectors keyed by neighbor ID, and the node's remaining budget. Return a real matrix of candidates. An empty first inbox is normal.
 * `tell(values)` receives the corresponding local objective values only. Return a bounded decision vector. Each active neighbor can receive a copy next round. An exhausted node no longer updates or receives.

@@ -116,6 +116,7 @@ class BenchmarkInstance:
 def describe(problem, budget, source):
     """Allowlist public fields. Never serialize a Problem object or its closures."""
     from .multi_agent import Allocation
+    from .partial import Partial
     if type(budget) is not int or budget < 1:
         raise ValueError("invalid budget")
     discrete = isinstance(problem, Allocation)
@@ -133,5 +134,10 @@ def describe(problem, budget, source):
                 environment=dict(mode="static"),
                 scoring=dict(global_objective="evaluator_only",
                              consensus_residual="hamming" if discrete else "mean_l2"))
+    if isinstance(problem, Partial):
+        data.update(consensus_mode="partial_shared",
+                    variable_ownership=dict(mode="overlapping_local_vectors"),
+                    scoring=dict(global_objective="evaluator_only",
+                                 consensus_residual="max_shared_copy_error"))
     BenchmarkInstance.from_dict(data)
     return data

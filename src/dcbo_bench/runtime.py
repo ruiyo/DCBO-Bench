@@ -7,6 +7,7 @@ import numpy as np
 
 from .agents import LocalSearch, Node
 from .problem import points
+from .partial import Partial
 
 
 def _child(conn, factory, node):
@@ -75,7 +76,11 @@ def run(problem, *, factory=LocalSearch, seed=1001, budget=1000, tol=1e-3,
     n = problem.n
     weights = [{int(j): float(row[j]) for j in np.flatnonzero(row) if j != i}
                for i, row in enumerate(problem.weights)]
+    routes = problem.routes() if isinstance(problem, Partial) else None
+    if routes is not None:
+        weights = [{j: weights[i][j] for j in route} for i, route in enumerate(routes)]
     sent, fes = [0]*n, [0]*n
+    payload_bytes = 0
     trace, current = [], {}
     rounds = 0
     active = set()
@@ -91,8 +96,16 @@ def run(problem, *, factory=LocalSearch, seed=1001, budget=1000, tol=1e-3,
                 left = budget - fes[i]
                 if not left:
                     continue
-                inbox = {j: current[j].copy() for j in weights[i] if j in active}
-                for j in inbox:
+                inbox = {}
+                for j in weights[i]:
+                    if j not in active:
+                        continue
+                    if routes is None:
+                        inbox[j] = current[j].copy()
+                    else:
+                        inbox[j] = {k: float(current[j][source])
+                                    for k, source in routes[i][j]}
+                    payload_bytes += 8*len(inbox[j])
                     sent[j] += 1
                 batch = points(call[i]("ask", weights[i].copy(), inbox, left),
                                problem.d, problem.bounds)
@@ -120,6 +133,6 @@ def run(problem, *, factory=LocalSearch, seed=1001, budget=1000, tol=1e-3,
                 tolerance=tol, stable_window=stable_window, stop_on_consensus=stop_on_consensus,
                 rounds=rounds, termination=reason, fes=fes, evaluations=sum(fes),
                 sent=sent, messages=sum(sent), individuals=sum(sent),
-                payload_bytes=sum(sent)*8*problem.d, communication=2*sum(sent)/n,
+                payload_bytes=payload_bytes, communication=2*sum(sent)/n,
                 seconds=monotonic()-start, solutions=solutions.tolist(), trace=trace,
                 **problem.score(solutions, tol))

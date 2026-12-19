@@ -59,6 +59,9 @@ def pack(output, *, scale=.12, mix=.65):
 class Oracle:
     """Organizer-only adapter for the companion Session class."""
     def __init__(self, problem):
+        from .problem import Problem
+        if type(problem) is not Problem:
+            raise ValueError("SDK example requires continuous global replicas")
         self.n, self.d, self.bounds = problem.n, problem.d, problem.bounds
         self._problem = problem
 
