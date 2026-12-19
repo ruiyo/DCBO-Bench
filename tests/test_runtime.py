@@ -45,3 +45,22 @@ def test_process_parity():
 def test_budget():
     with pytest.raises(ValueError, match="FE budget"):
         run(shifted_sphere(2, 1), factory=Overspend, budget=1)
+
+
+def test_stability_and_conflicts():
+    from dcbo_bench.multi_agent import allocation
+
+    class AlwaysZero:
+        def __init__(self, node):
+            self.x = np.zeros(node.dimension)
+
+        def ask(self, *args):
+            return [self.x]
+
+        def tell(self, values):
+            return self.x
+
+    params = dict(factory=AlwaysZero, budget=10, stable_window=3, stop_on_consensus=True)
+    assert run(shifted_sphere(), **params)["rounds"] == 3
+    r = run(allocation(), **params)
+    assert r["consensus"] and not r["feasible"] and r["termination"] == "budget"

@@ -5,7 +5,7 @@
 采用 [MRCLAM](https://www.sr.utias.utoronto.ca/datasets/mrclam/index.html) 格式。请按原站许可自行获取数据。支持原始目录或 Stage 1–4 v0.1.0 预处理目录。现阶段已核验该包的合成数据，真实采集序列仍待验收。结果中保留来源标记与观测指纹。
 
 ```bash
-dcbo run --case mrclam --root work/MRCLAM_Dataset1 --budget 5000 --output work/map.json
+dcbo run --case mrclam --root work/MRCLAM_Dataset1 --budget 5000 --tol 0.01 --stable-window 5 --stop-on-consensus --output work/map.json
 dcbo run --case mrclam-range --root work/MRCLAM_Dataset1 --budget 5000
 ```
 

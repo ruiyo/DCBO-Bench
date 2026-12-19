@@ -10,6 +10,7 @@ from .f28 import F28, prepare
 from .numerical import bbob
 from .problem import shifted_sphere
 from .runtime import run
+from .spec import describe
 
 
 def select(args):
@@ -24,7 +25,9 @@ def select(args):
         return shifted_sphere(seed=args.dataset_seed)
     if args.case.startswith("bbob-"):
         return bbob(int(args.case.split("-")[1]))
-    return F28(args.root).problem(args.case)
+    if args.case.startswith("F") and args.case[1:].isdigit():
+        return F28(args.root).problem(args.case)
+    raise ValueError("expected sphere, F1..F28, bbob-1..24, mrclam, mrclam-range, dplib, uav, slots or vmas")
 
 
 def main():
@@ -32,6 +35,12 @@ def main():
     commands = parser.add_subparsers(required=True, dest="command")
     download = commands.add_parser("prepare-f28")
     download.add_argument("--root", default="work/f28")
+    info = commands.add_parser("describe")
+    info.add_argument("--case", default="sphere")
+    info.add_argument("--root", default="work/f28")
+    info.add_argument("--dataset-seed", type=int, default=2026)
+    info.add_argument("--budget", type=int, default=1000)
+    info.add_argument("--output", type=Path)
     bench = commands.add_parser("run")
     bench.add_argument("--case", default="sphere")
     bench.add_argument("--root", default="work/f28")
@@ -40,6 +49,9 @@ def main():
     bench.add_argument("--dataset-seed", type=int, default=2026)
     bench.add_argument("--backend", choices=["serial", "process"], default="serial")
     bench.add_argument("--stop-on-consensus", action="store_true")
+    bench.add_argument("--tol", type=float, default=.001)
+    bench.add_argument("--stable-window", type=int, default=1)
+    bench.add_argument("--trace-every", type=int, default=0)
     bench.add_argument("--output", type=Path)
     pair = commands.add_parser("paired")
     pair.add_argument("--case", default="sphere")
@@ -56,13 +68,16 @@ def main():
             p = suite.problem(name)
             print(name, p.n, p.d)
         return
-    if args.command == "paired":
+    if args.command == "describe":
+        result = describe(select(args), args.budget, args.case)
+    elif args.command == "paired":
         config = json.loads(args.manifest.read_text(encoding="utf8"))
         events = [Event(**e) for e in config.pop("events")]
         result = paired(select(args), events, seed=args.seed, **config)
     else:
         result = run(select(args), backend=args.backend, budget=args.budget,
-                     seed=args.seed, stop_on_consensus=args.stop_on_consensus)
+                     seed=args.seed, stop_on_consensus=args.stop_on_consensus,
+                     tol=args.tol, stable_window=args.stable_window, trace_every=args.trace_every)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x", encoding="utf-8") as out:

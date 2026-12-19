@@ -6,7 +6,8 @@ scoring data, instantiate objective functions, or enforce process isolation.
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Dict, Mapping, Optional, Tuple
+import math
+from typing import Any, Dict, Mapping, Optional
 
 
 class Track(str, Enum):
@@ -46,7 +47,7 @@ class BenchmarkInstance:
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "BenchmarkInstance":
         required = (
-            "instance_id", "track", "source", "agent_count",
+            "schema_version", "instance_id", "track", "source", "agent_count",
             "consensus_mode", "decision_domain", "communication_graph",
             "evaluation_budget", "environment",
         )
@@ -54,9 +55,24 @@ class BenchmarkInstance:
         if missing:
             raise ValueError("Missing required fields: " + ", ".join(missing))
 
-        decision = data.get("decision") or {}
+        extra = set(data) - set(required) - {"decision", "variable_ownership",
+                                             "local_objectives", "scoring"}
+        if extra or data["schema_version"] != "dcbo.instance.v0":
+            raise ValueError("unexpected field or schema version")
+        if not isinstance(data["instance_id"], str) or type(data["agent_count"]) is not int:
+            raise ValueError("invalid instance ID or count")
+        for key in ("decision", "variable_ownership", "local_objectives", "scoring"):
+            if key in data and not isinstance(data[key], Mapping):
+                raise ValueError(f"{key} must be a mapping")
+        decision = data.get("decision", {})
+        if "bounds" in decision:
+            b = decision["bounds"]
+            if (not isinstance(b, list) or len(b) != 2
+                    or not all(type(v) in (float, int) and math.isfinite(v) for v in b)
+                    or b[0] >= b[1]):
+                raise ValueError("invalid decision bounds")
         dimension = decision.get("dimension")
-        if dimension is not None and (not isinstance(dimension, int) or dimension <= 0):
+        if "dimension" in decision and (type(dimension) is not int or dimension <= 0):
             raise ValueError("decision.dimension must be a positive integer")
 
         instance = cls(
@@ -91,5 +107,31 @@ class BenchmarkInstance:
             raise ValueError("evaluation_budget must be a non-empty mapping")
         if not isinstance(self.environment, Mapping) or "mode" not in self.environment:
             raise ValueError("environment.mode is required")
+        if self.environment["mode"] not in ("static", "dynamic"):
+            raise ValueError("invalid environment mode")
         if self.consensus_mode == ConsensusMode.GLOBAL_VARIABLE and self.decision_dimension is None:
             raise ValueError("global-variable consensus requires decision.dimension")
+
+
+def describe(problem, budget, source):
+    """Allowlist public fields. Never serialize a Problem object or its closures."""
+    from .multi_agent import Allocation
+    if type(budget) is not int or budget < 1:
+        raise ValueError("invalid budget")
+    discrete = isinstance(problem, Allocation)
+    data = dict(schema_version="dcbo.instance.v0", instance_id=problem.key,
+                track=problem.track, source={"name": source},
+                agent_count=problem.n, consensus_mode="global_variable",
+                decision_domain="discrete" if discrete else "continuous",
+                decision=dict(dimension=problem.d, bounds=list(problem.bounds),
+                              encoding="nearest_slot" if discrete else "real"),
+                variable_ownership=dict(mode="replicated_common_vector"),
+                local_objectives=dict(access="local_oracle_only"),
+                communication_graph=dict(type="undirected", access="neighbor_only"),
+                evaluation_budget=dict(unit="function_evaluations",
+                                       scope="per_agent", maximum=budget),
+                environment=dict(mode="static"),
+                scoring=dict(global_objective="evaluator_only",
+                             consensus_residual="hamming" if discrete else "mean_l2"))
+    BenchmarkInstance.from_dict(data)
+    return data

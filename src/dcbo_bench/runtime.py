@@ -62,12 +62,15 @@ def _start(stack, factory, node, backend, timeout):
 
 
 def run(problem, *, factory=LocalSearch, seed=1001, budget=1000, tol=1e-3,
-        backend="serial", timeout=60., stop_on_consensus=False, trace_every=0):
+        backend="serial", timeout=60., stop_on_consensus=False, trace_every=0, stable_window=1):
     """Give each node a local batch and one vector per neighbor per round."""
     if type(budget) is not int or budget <= 0 or backend not in ("serial", "process"):
         raise ValueError("invalid budget or backend")
     if type(trace_every) is not int or trace_every < 0 or not 0 < timeout < float("inf"):
         raise ValueError("invalid trace interval or timeout")
+    if type(stable_window) is not int or stable_window < 1 or not 0 < tol < np.inf:
+        raise ValueError("invalid stability window or tolerance")
+    streak = 0
     start = monotonic()
     n = problem.n
     weights = [{int(j): float(row[j]) for j in np.flatnonzero(row) if j != i}
@@ -107,11 +110,14 @@ def run(problem, *, factory=LocalSearch, seed=1001, budget=1000, tol=1e-3,
                 metrics = problem.score([current[i] for i in range(n)], tol)
                 if trace_every and rounds % trace_every == 0:
                     trace.append(dict(round=rounds, evaluations=sum(fes), **metrics))
-                if stop_on_consensus and metrics["consensus"]:
+                success = metrics["consensus"] and metrics.get("feasible", True)
+                streak = streak+1 if success else 0
+                if stop_on_consensus and streak >= stable_window:
                     reason = "consensus"
                     break
     solutions = np.stack([current[i] for i in range(n)])
     return dict(problem=problem.key, seed=seed, budget=budget, backend=backend,
+                tolerance=tol, stable_window=stable_window, stop_on_consensus=stop_on_consensus,
                 rounds=rounds, termination=reason, fes=fes, evaluations=sum(fes),
                 sent=sent, messages=sum(sent), individuals=sum(sent),
                 payload_bytes=sum(sent)*8*problem.d, communication=2*sum(sent)/n,
