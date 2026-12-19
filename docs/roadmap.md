@@ -1,40 +1,45 @@
-# Development Roadmap
+# Development roadmap
 
-## Phase 0 — Repository bootstrap
-- [x] Define three benchmark tracks and consensus semantics.
-- [x] Register candidate external sources and provenance requirements.
-- [x] Define initial instance metadata and evaluation principles.
-- [ ] Add automated schema validation and CI.
+Status reflects implemented scope. A checked item can depend on external data or software. See [verification notes](validation.zh.md) and [source registry](source_registry.md).
 
-## Phase 1 — Numerical benchmark migration
-- [ ] Audit the companion CDO-F28 implementation and identify reusable code.
-- [ ] Specify and reproduce the DCBO-128 generation procedure.
-- [ ] Add COCO/BBOB adapters without redistributing upstream data.
-- [ ] Add deterministic fixtures and regression tests.
+## 0. Instance contract
 
-## Phase 2 — Common runtime
-- [ ] Define local-oracle API and agent lifecycle.
-- [ ] Implement neighbor-only message transport and accounting.
-- [ ] Separate public instance metadata from evaluator-private state.
-- [ ] Add independent global scoring and protocol compliance tests.
+- [x] Three tracks, global and partial consensus metadata, example schema validation in CI.
+- [x] Export public descriptions without serializing the problem or its oracle.
+- [ ] Execute partial ownership with per-edge coordinate maps.
 
-## Phase 3 — Application and multi-agent adapters
-- [ ] MRCLAM cooperative localization task.
-- [ ] DPLib regional power-system task.
-- [ ] VMAS cooperative-control task.
-- [ ] DCOP / task-allocation adapter with explicit agreement semantics.
-- [ ] Multi-UAV dynamic scenario generator.
+## 1. Numerical suites
 
-## Phase 4 — Dynamic environments and evaluation
-- [ ] Node join/exit, topology changes, communication disturbance, task drift.
-- [ ] Event manifests with timing, magnitude, duration, and seeds.
-- [ ] Recovery and consensus-maintenance metrics.
-- [ ] Cross-family, cross-topology, and cross-scale generalization protocols.
+- [x] Load pinned CDO-F28 inputs and check all public functions against the companion evaluator.
+- [x] Verify the external DCBO-128 generator, split, multiplicities and active node scoring.
+- [x] Build a COCO/BBOB distributed adaptation.
+- [ ] Provide an independently redistributable 128-template generator after provenance review.
 
-## Phase 5 — Baselines and platform integration
-- [ ] Port MASOIE, CCSA-DES, and DES after interface and license review.
-- [ ] Add MetaBBO training / testing adapters.
-- [ ] Integrate Codabench submission and scoring packages.
-- [ ] Publish benchmark version, baseline reports, and reproducibility artifacts.
+## 2. Runtime
 
-A phase is complete only after documentation, tests, provenance, and reproducibility checks pass. Candidate sources are not considered integrated merely because they appear in the registry.
+- [x] Local batch oracle, neighbor exchange, separate scoring, FE accounting and stable termination.
+- [x] Serial and process parity tests for trusted code.
+- [ ] Add asynchronous scheduling and a separately reviewed untrusted execution environment.
+
+## 3. Applications and interaction
+
+- [x] Pose-assisted MRCLAM adapter and synthetic fixture checks.
+- [ ] Validate official MRCLAM sequences and document coverage.
+- [x] DPLib two-region economic dispatch. Full OPF remains separate work.
+- [x] Synthetic UAV rendezvous, VMAS navigation, native graph-coloring DCOP.
+- [ ] Add FRODO file import and multi-robot planning tasks.
+
+## 4. Open environments
+
+- [x] Membership, topology, loss and drift with replayable schedules.
+- [x] Matched static comparison, live scoring, separate recovery criteria and censoring.
+- [ ] Evaluate scale, topology and disturbance transfer with repeated randomized schedules.
+
+## 5. Baselines and platform
+
+- [x] External trusted MASOIE, CCSA-DES and server DES bridges.
+- [x] Offline configuration selection and held-out evaluation.
+- [x] CDO participant packaging, SDK interoperability and case scoring.
+- [ ] Native agent implementations with separately audited message accounting.
+- [ ] Learned optimizer training, full-suite repeated studies and independent replication.
+- [ ] Organizer-side Codabench bundle, isolation review and deployment.

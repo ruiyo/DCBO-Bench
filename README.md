@@ -4,7 +4,21 @@
 
 DCBO-Bench is an open benchmark initiative for evaluating black-box optimizers that operate over multiple agents with local objective access and neighbor-limited communication. It is designed to cover numerical optimization, application-driven optimization, and multi-agent interactive consensus tasks under both static and open dynamic environments.
 
-> **Development status:** bootstrap stage. This repository currently defines the benchmark taxonomy, instance specification, and evaluation principles. Dataset adapters, execution runtimes, baseline implementations, and hidden evaluation services are being developed incrementally. A resource listed below is not necessarily integrated or redistributed in this repository.
+[![tests](https://github.com/ruiyo/DCBO-Bench/actions/workflows/tests.yml/badge.svg)](https://github.com/ruiyo/DCBO-Bench/actions/workflows/tests.yml)
+
+**Research preview · 研究预览版**　[中文使用指南](docs/quickstart.zh.md) · [验证记录](docs/validation.zh.md) · [开发路线](docs/roadmap.md)
+
+Run a first experiment from this repository with Python 3.11.
+
+```bash
+python -m pip install -e .
+dcbo describe --case sphere
+dcbo run --case sphere --budget 1000 --backend process --stop-on-consensus --stable-window 5
+dcbo run --case slots --budget 1000
+dcbo paired --case uav --manifest configs/mixed_open.json --output work/uav.json
+```
+
+These commands need no external datasets. Use a new output filename on each run. Both local backends assume trusted code.
 
 ## 1. Benchmark scope
 
@@ -65,39 +79,32 @@ Examples include localization RMSE, power-system operating cost, task completion
 
 Metrics must be interpreted within each task family. Raw objective values from unrelated tasks must not be averaged into a single leaderboard without a documented normalization and aggregation protocol.
 
-## 4. Repository layout
+## 4. Available components
 
-```text
-DCBO-Bench/
-├── benchmarks/
-│   ├── numerical/
-│   ├── applications/
-│   └── multi_agent/
-├── configs/
-├── docs/
-├── src/dcbo_bench/
-├── baselines/
-├── environments/
-├── evaluation/
-├── codabench/
-└── tests/
+| Component | Implementation and limits |
+|---|---|
+| [NUM](benchmarks/numerical/README.md) | Pinned public CDO-F28 loader, COCO/BBOB adaptation and optional external DCBO-128 generator and static solver bridges |
+| [APP](benchmarks/applications/README.md) | MRCLAM pose-assisted mapping validated on synthetic observations, DPLib two-region economic dispatch and simulated UAV rendezvous |
+| [MAC](benchmarks/multi_agent/README.md) | Native slot-allocation DCOP with discrete agreement and VMAS navigation rollouts |
+| [Runtime](docs/evaluation_protocol.md) | Serial and child-process agents, local oracle, neighbor messaging, strict FE accounting and independent scoring |
+| [Dynamic](docs/dynamic.md) | Paired runs, compound events, consensus and objective recovery |
+| [Meta-optimization](docs/meta.md) | Offline configuration selection and held-out evaluation |
+| [Competition](docs/competition.md) | Example participant ZIP, local SDK integration and trusted per-case scoring |
+
+## 5. Development and testing
+
+```bash
+python -m pip install -e ".[bbob]" -r requirements-dev.txt
+python -m pytest -q -rs
+dcbo prepare-f28
+dcbo run --case F1 --budget 200
 ```
 
-Directories will be populated as adapters and runtime components are implemented. Large, licensed, private, or externally hosted datasets should not be committed without checking redistribution terms.
-
-## 5. Getting started
-
-The software package and executable benchmark adapters are not yet released. The initial development documents are:
-
-- [Benchmark taxonomy and task modeling](docs/benchmark_taxonomy.md)
-- [Candidate dataset/source registry](docs/source_registry.md)
-- [Instance specification](docs/instance_spec.md)
-- [Evaluation protocol](docs/evaluation_protocol.md)
-- [Development roadmap](docs/roadmap.md)
+External data, VMAS, original generators and competition SDK checks are conditional. See [validation notes](docs/validation.zh.md) for reproducible commands. The [source registry](docs/source_registry.md) separates available tasks from future integrations. See [taxonomy](docs/benchmark_taxonomy.md) and [metadata](docs/instance_spec.md) for the public contract. Private inputs and third-party datasets are not distributed here.
 
 ## 6. Related project
 
-The existing [CDO Competition Benchmark](https://github.com/ruiyo/cdo-competition-benchmark) contains the earlier CDO-F28 competition implementation, agent SDK, baseline adapters, and Codabench-related work. DCBO-Bench is a broader research benchmark project; components will be reused only after interface, license, and security review.
+The existing [CDO Competition Benchmark](https://github.com/ruiyo/cdo-competition-benchmark) contains the earlier CDO-F28 competition implementation, agent SDK, baseline adapters, and Codabench-related work. DCBO-Bench is a broader research benchmark project; the participant example targets the linked public SDK. No live competition is managed by this repository.
 
 ## 7. Contributing
 
