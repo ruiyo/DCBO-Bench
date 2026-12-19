@@ -140,3 +140,25 @@ def _dispatch(regions, limit):
 
     return Problem("dplib-pjm5-2region-dispatch", 1, (float(low), float(high)),
                    np.full((2, 2), .5), local, total, "APP")
+
+
+def rendezvous(n=5, seed=2026, epoch=0):
+    """Synthetic planar fleet. The shared vector is (east, north, arrival time)."""
+    if type(epoch) is not int or epoch < 0:
+        raise ValueError("expected nonnegative epoch")
+    weights = ring(n)
+    rng = np.random.default_rng(seed)
+    starts = rng.uniform(-1, 1, (n, 2))
+    airspeed = rng.uniform(.8, 1.2, n)
+    phase = rng.uniform(-np.pi, np.pi, n) + epoch*np.pi/3
+    wind = .25*np.column_stack((np.cos(phase), np.sin(phase)))
+
+    def local(i, batch):
+        # Normalized time coordinate maps to [0.5, 3.5] time units.
+        t = 2 + 1.5*batch[:, 2]
+        velocity = (batch[:, :2]-starts[i])/t[:, None] - wind[i]
+        speed = np.linalg.norm(velocity, axis=1)
+        return t*(.2 + speed**2) + 100*np.maximum(0, speed-airspeed[i])**2
+
+    return Problem(f"uav-rendezvous-{n}-{seed}-{epoch}", 3, (-1., 1.),
+                   weights, local, track="APP")

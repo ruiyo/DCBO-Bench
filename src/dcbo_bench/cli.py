@@ -3,7 +3,8 @@ import argparse
 import json
 from pathlib import Path
 
-from .applications import dplib, mrclam
+from .applications import dplib, mrclam, rendezvous
+from .multi_agent import allocation, navigation
 from .f28 import F28, prepare
 from .numerical import bbob
 from .problem import shifted_sphere
@@ -11,6 +12,9 @@ from .runtime import run
 
 
 def select(args):
+    if args.case in ("uav", "slots", "vmas"):
+        return {"uav": rendezvous, "slots": allocation, "vmas": navigation}[args.case](
+            seed=args.dataset_seed)
     if args.case in ("mrclam", "mrclam-range"):
         return mrclam(args.root, bearing=args.case == "mrclam")
     if args.case == "dplib":
