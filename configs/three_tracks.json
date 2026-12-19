@@ -1,0 +1,22 @@
+{
+  "seeds": [1001, 1002, 1003],
+  "cases": [
+    {"case": "sphere", "protocol": {"budget": 1000}},
+    {"case": "uav", "protocol": {"budget": 1000}},
+    {"case": "slots", "protocol": {"budget": 1000}},
+    {"case": "sensors", "protocol": {"budget": 1000}},
+    {
+      "case": "sphere",
+      "protocol": {
+        "rounds": 320, "budget": 1000, "event_seed": 2026, "window": 5,
+        "events": [
+          {"kind": "exit", "start": 40, "duration": 70, "target": 1},
+          {"kind": "join", "start": 65, "duration": 256, "target": 4},
+          {"kind": "drift", "start": 80, "duration": 95, "magnitude": 0.20},
+          {"kind": "topology", "start": 130, "duration": 100},
+          {"kind": "loss", "start": 160, "duration": 90, "magnitude": 0.65}
+        ]
+      }
+    }
+  ]
+}

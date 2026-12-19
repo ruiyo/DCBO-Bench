@@ -53,3 +53,16 @@ print(result["fitness"], result["disagreement"], result["communication"])
 3. [竞赛联调](competition.md)可导出兼容公共 CDO SDK 的示例 ZIP。仅在本地运行本库生成的可信示例。
 
 读结果时同时看适应值和共识误差。时隙任务还要看 feasible。静态通信量按消息数加传输个体数、再除以节点数计算，payload_bytes 单独报告有效载荷字节数。不同任务的目标量纲可能相差很大，应分别分析。
+
+## 批量运行、恢复和汇总
+
+```bash
+python -m dcbo_bench.study --config configs/three_tracks.json --output work/study
+python -m dcbo_bench.study --config configs/three_tracks.json --output work/study --resume
+```
+
+示例在三类任务上使用 1001、1002 和 1003 三个优化器种子。四个静态配置和一个复合扰动配置产生 15 份精简记录。其中三个动态记录各自包含一次配对对照，合计执行 18 条轨迹。算法为内置 LocalSearch。选择外部数据时，可以在 case 同层指定 root 和 dataset_seed。每个 protocol 都须指定单节点预算，包含 events 时使用配对运行器。
+
+每完成一个种子，就用临时文件原子替换写入对应记录，保留指标、计数和恢复统计，省略全量向量和逐轮轨迹。中断后用同一份配置及 --resume 运行。已有结果将校验配置、实例名、种子和校验和，通过后跳过。单个目录仅允许一个写入进程。更换实现版本或外部依赖时请使用新目录，校验和不能证明软件版本一致。
+
+summary.json 按配置分别汇报均值、样本标准差、共识率和成功率。时隙分配的成功率还要求无冲突。恢复时间单独列出确认次数、截断次数和已确认样本的条件均值，不能将其当作全体样本的无条件均值。输入、逐次结果与汇总文件一并保留，跨函数不合并原始目标值。

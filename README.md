@@ -16,6 +16,7 @@ dcbo describe --case sphere
 dcbo run --case sphere --budget 1000 --backend process --stop-on-consensus --stable-window 5
 dcbo run --case slots --budget 1000
 dcbo paired --case uav --manifest configs/mixed_open.json --output work/uav.json
+python -m dcbo_bench.study --config configs/three_tracks.json --output work/study
 ```
 
 These commands need no external datasets. Use a new output filename on each run. Both local backends assume trusted code.
