@@ -9,6 +9,7 @@
 ```bash
 python -m pip install -e ".[bbob,vmas,legacy]" -r requirements-dev.txt
 dcbo prepare-f28
+dcbo prepare-dplib
 export CDO_ROOT="$PWD/work/f28"
 export DPLIB_CASE="$PWD/work/pglib_opf_case5_pjm_2regions.m"
 export PYTHONPATH="$PWD/../Open_MetaCDO_V1053_Compound_Source:$PWD/../cdo-competition-benchmark/tools:$PYTHONPATH"

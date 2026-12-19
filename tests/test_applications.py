@@ -37,3 +37,17 @@ def test_pjm():
     y = p.local(0, x) + p.local(1, x)
     assert x[y.argmin(), 0] == -410
     assert y.min() == p.score([[-410], [-410]])["fitness"] == 14810
+
+
+def test_reject_download(tmp_path, monkeypatch):
+    import io
+    from dcbo_bench.applications import prepare_dplib
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **kw: io.BytesIO(b"unknown"))
+    path = tmp_path/"case.m"
+    with pytest.raises(ValueError, match="integrity"):
+        prepare_dplib(path)
+    assert not path.exists()
+    path.write_text("local file")
+    with pytest.raises(ValueError, match="pinned"):
+        prepare_dplib(path)
+    assert path.read_text() == "local file"

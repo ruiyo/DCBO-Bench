@@ -18,6 +18,7 @@ dcbo run --case mrclam-range --root work/MRCLAM_Dataset1 --budget 5000
 使用 [DPLib 的 PJM 五母线两区域分区文件](https://github.com/LSU-RAISE-LAB/DPLib/blob/adf4dbc156fbca8ca054e1efc4f1fa4f26700c28/pglib_opf_case5_pjm/pglib_opf_case5_pjm_2regions.m)。从上游下载原文件并遵循上游许可。本库只读取数字表，校验 LF 规范化的 SHA-256，不执行 MATLAB 代码。
 
 ```bash
+dcbo prepare-dplib
 export DPLIB_CASE=work/pglib_opf_case5_pjm_2regions.m
 dcbo run --case dplib --root "$DPLIB_CASE" --budget 5000
 python -m pytest tests/test_applications.py

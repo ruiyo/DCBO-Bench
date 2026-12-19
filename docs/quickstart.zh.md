@@ -22,7 +22,7 @@ dcbo run --case sphere --backend process --budget 1000 --seed 1001 --dataset-see
 | `python -m dcbo_bench.reference --output work/index.jsonl` | 外部 Open-CDO V10.5.3.1 的项目根目录放入 PYTHONPATH | 128 个模板的公共解副本 |
 | `dcbo run --case bbob-1` 至 `bbob-24` | 安装可选依赖 `python -m pip install -e ".[bbob]"` | 同一函数不同实例的折中解 |
 | `dcbo run --case mrclam --root work/MRCLAM_Dataset1` | 原始或预处理数据目录 | 15 个地标的位置 |
-| `dcbo run --case dplib --root work/pglib_opf_case5_pjm_2regions.m` | 指定版本分区文件 | 区域净交换功率 |
+| `dcbo run --case dplib --root work/pglib_opf_case5_pjm_2regions.m` | 先执行 `dcbo prepare-dplib` | 区域净交换功率 |
 | `dcbo run --case uav` | 内置合成场景 | 会合位置和到达时间 |
 | `dcbo run --case sensors` | 内置合成传感器环网 | 相邻节点共享的端点信号，各自保留偏置 |
 | `dcbo run --case slots` | 内置图着色任务 | 完整时隙分配方案 |

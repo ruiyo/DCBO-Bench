@@ -92,7 +92,27 @@ def landmark_rmse(solutions, truth):
     return float(np.sqrt(np.mean(np.sum(delta**2, axis=1))))
 
 
-CASE_SHA = "c2d745e18d2cefd26a586bc624a6ca6061b38e14f208b4c3b013b81367709059"
+CASE_SHA = "4c4be0e3a40c2e99edf476b0ce71053e48a1811a878d764d33b163a9df5b51ae"
+
+
+CASE_URL = ("https://raw.githubusercontent.com/LSU-RAISE-LAB/DPLib/"
+            "adf4dbc156fbca8ca054e1efc4f1fa4f26700c28/"
+            "pglib_opf_case5_pjm/pglib_opf_case5_pjm_2regions.m")
+
+
+def prepare_dplib(path):
+    """Download and verify the official file once. Never replace existing data."""
+    from urllib.request import urlopen
+    path = Path(path)
+    if not path.exists():
+        with urlopen(CASE_URL, timeout=60) as response:
+            data = response.read(100_000)
+        if sha256(data).hexdigest() != CASE_SHA:
+            raise ValueError("DPLib download integrity error")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as out:
+            out.write(data)
+    return dplib(path)
 
 
 def dplib(path):

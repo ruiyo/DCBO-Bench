@@ -18,3 +18,28 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Run tests
         run: python -m pytest -q
+
+  public-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build and install CLI
+        run: python -m pip install . pytest
+      - name: Verify pinned public inputs
+        run: |
+          dcbo prepare-f28
+          dcbo prepare-dplib
+      - name: Exercise all F28 cases and regional dispatch
+        env:
+          CDO_ROOT: work/f28
+          DPLIB_CASE: work/pglib_opf_case5_pjm_2regions.m
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          python -m pytest -q tests/test_numerical.py::test_f28_against_companion tests/test_applications.py::test_pjm
+          dcbo run --case dplib --budget 5000
